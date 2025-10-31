@@ -1,505 +1,214 @@
-# BACKEND SIMPLE: Node.js + Express + MongoDB
+import { useState } from 'react';
 
----
+export default function TaskCreator() {
+  const [task, setTask] = useState({
+    id: '',
+    nombre: '',
+    descripcion: ''
+  });
+  const [tasks, setTasks] = useState([]);
 
-## PREPARACIÓN: Instalar lo necesario (10 min)
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setTask(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
 
-### 1. Crear carpeta del proyecto
+  const handleSubmit = () => {
+    setTasks(prev => [...prev, { ...task }]);
+    setTask({
+      id: '',
+      nombre: '',
+      descripcion: ''
+    });
+  };
 
-```bash
-mkdir backend-productos
-cd backend-productos
-```
+  return (
+    <div style={styles.body}>
+      <style>{`
+        * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+        }
+      `}</style>
+      
+      <div style={styles.container}>
+        <div style={styles.card}>
+          <h1 style={styles.h1}>Crear Nueva Tarea</h1>
+          
+          <div style={styles.formGroup}>
+            <label htmlFor="id" style={styles.label}>ID</label>
+            <input
+              type="text"
+              id="id"
+              name="id"
+              value={task.id}
+              onChange={handleChange}
+              placeholder="Ej: TASK-001"
+              style={styles.input}
+            />
+          </div>
 
-### 2. Inicializar proyecto Node.js
+          <div style={styles.formGroup}>
+            <label htmlFor="nombre" style={styles.label}>Nombre</label>
+            <input
+              type="text"
+              id="nombre"
+              name="nombre"
+              value={task.nombre}
+              onChange={handleChange}
+              placeholder="Ej: Implementar login"
+              style={styles.input}
+            />
+          </div>
 
-```bash
-npm init -y
-```
+          <div style={styles.formGroup}>
+            <label htmlFor="descripcion" style={styles.label}>Descripción</label>
+            <textarea
+              id="descripcion"
+              name="descripcion"
+              value={task.descripcion}
+              onChange={handleChange}
+              placeholder="Describe los detalles de la tarea..."
+              style={styles.textarea}
+            />
+          </div>
 
-### 3. Instalar dependencias
+          <button onClick={handleSubmit} style={styles.button}>
+            Crear Tarea
+          </button>
+        </div>
 
-```bash
-npm install express mongoose cors
-```
+        <div style={styles.tasksList}>
+          <h2 style={styles.h2}>Tareas Creadas ({tasks.length})</h2>
+          
+          {tasks.length === 0 ? (
+            <div style={styles.emptyState}>No hay tareas creadas aún</div>
+          ) : (
+            tasks.map((t, index) => (
+              <div key={index} style={styles.taskItem}>
+                <div style={styles.taskId}>{t.id}</div>
+                <div style={styles.taskName}>{t.nombre}</div>
+                <div style={styles.taskDescription}>{t.descripcion}</div>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
 
-**¿Qué instalamos?**
-- `express`: framework para crear el servidor
-- `mongoose`: para conectar con MongoDB
-- `cors`: para permitir peticiones desde el frontend
-
----
-
-## PASO 1: Crear el servidor básico (15 min)
-
-### Crear archivo `index.js`:
-
-```javascript
-const express = require('express')
-const mongoose = require('mongoose')
-const cors = require('cors')
-
-const app = express()
-
-// Middlewares
-app.use(cors())
-app.use(express.json())
-
-// Tu URI de MongoDB Atlas
-const MONGO_URI = 'TU_URI_DE_MONGO_ATLAS_AQUI'
-
-// Conectar a MongoDB
-mongoose.connect(MONGO_URI)
-  .then(() => console.log('✅ Conectado a MongoDB'))
-  .catch(err => console.log('❌ Error:', err))
-
-// Ruta de prueba
-app.get('/', (req, res) => {
-  res.json({ mensaje: 'API funcionando' })
-})
-
-// Iniciar servidor
-const PORT = 3000
-app.listen(PORT, () => {
-  console.log(`🚀 Servidor corriendo en http://localhost:${PORT}`)
-})
-```
-
-### Probar que funciona:
-
-```bash
-node index.js
-```
-
-Abrir en el navegador: `http://localhost:3000`
-
-Deberías ver: `{"mensaje":"API funcionando"}`
-
----
-
-## PASO 2: Crear el Modelo de Producto (10 min)
-
-### Crear archivo `models/Product.js`:
-
-```bash
-mkdir models
-```
-
-```javascript
-// models/Product.js
-const mongoose = require('mongoose')
-
-const productSchema = new mongoose.Schema({
-  name: {
-    type: String,
-    required: true
+const styles = {
+  body: {
+    fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+    background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+    minHeight: '100vh',
+    padding: '40px 20px'
   },
-  price: {
-    type: Number,
-    required: true
+  container: {
+    maxWidth: '600px',
+    margin: '0 auto'
   },
-  category: {
-    type: String,
-    required: true
+  card: {
+    background: 'white',
+    borderRadius: '12px',
+    boxShadow: '0 10px 30px rgba(0, 0, 0, 0.2)',
+    padding: '40px',
+    marginBottom: '30px'
+  },
+  h1: {
+    color: '#333',
+    marginBottom: '30px',
+    fontSize: '28px'
+  },
+  formGroup: {
+    marginBottom: '25px'
+  },
+  label: {
+    display: 'block',
+    color: '#555',
+    fontWeight: '600',
+    marginBottom: '8px',
+    fontSize: '14px'
+  },
+  input: {
+    width: '100%',
+    padding: '12px 15px',
+    border: '2px solid #e0e0e0',
+    borderRadius: '8px',
+    fontSize: '15px',
+    transition: 'border-color 0.3s',
+    fontFamily: 'inherit'
+  },
+  textarea: {
+    width: '100%',
+    padding: '12px 15px',
+    border: '2px solid #e0e0e0',
+    borderRadius: '8px',
+    fontSize: '15px',
+    transition: 'border-color 0.3s',
+    fontFamily: 'inherit',
+    resize: 'vertical',
+    minHeight: '100px'
+  },
+  button: {
+    width: '100%',
+    padding: '14px',
+    background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+    color: 'white',
+    border: 'none',
+    borderRadius: '8px',
+    fontSize: '16px',
+    fontWeight: '600',
+    cursor: 'pointer',
+    transition: 'transform 0.2s, box-shadow 0.2s'
+  },
+  tasksList: {
+    background: 'white',
+    borderRadius: '12px',
+    boxShadow: '0 10px 30px rgba(0, 0, 0, 0.2)',
+    padding: '40px'
+  },
+  h2: {
+    color: '#333',
+    marginBottom: '20px',
+    fontSize: '24px'
+  },
+  taskItem: {
+    background: '#f8f9fa',
+    borderLeft: '4px solid #667eea',
+    borderRadius: '8px',
+    padding: '20px',
+    marginBottom: '15px',
+    transition: 'transform 0.2s'
+  },
+  taskId: {
+    display: 'inline-block',
+    background: '#667eea',
+    color: 'white',
+    padding: '4px 12px',
+    borderRadius: '20px',
+    fontSize: '12px',
+    fontWeight: '600',
+    marginBottom: '10px'
+  },
+  taskName: {
+    color: '#333',
+    fontSize: '18px',
+    fontWeight: '600',
+    marginBottom: '8px'
+  },
+  taskDescription: {
+    color: '#666',
+    lineHeight: '1.6'
+  },
+  emptyState: {
+    textAlign: 'center',
+    color: '#999',
+    padding: '40px'
   }
-})
-
-module.exports = mongoose.model('Product', productSchema)
-```
-
----
-
-## PASO 3: Crear las Rutas CRUD (40 min)
-
-### Actualizar `index.js` con todas las rutas:
-
-```javascript
-const express = require('express')
-const mongoose = require('mongoose')
-const cors = require('cors')
-
-const app = express()
-
-// Middlewares
-app.use(cors())
-app.use(express.json())
-
-// Modelo
-const Product = require('./models/Product')
-
-// Conectar a MongoDB
-const MONGO_URI = 'TU_URI_DE_MONGO_ATLAS_AQUI'
-
-mongoose.connect(MONGO_URI)
-  .then(() => console.log('✅ Conectado a MongoDB'))
-  .catch(err => console.log('❌ Error:', err))
-
-// ============================================
-// RUTAS DEL CRUD
-// ============================================
-
-// 1️⃣ READ - Obtener todos los productos (GET)
-app.get('/products', async (req, res) => {
-  const productos = await Product.find()
-  res.json(productos)
-})
-
-// 2️⃣ READ ONE - Obtener un producto por ID (GET)
-app.get('/products/:id', async (req, res) => {
-  const producto = await Product.findById(req.params.id)
-  res.json(producto)
-})
-
-// 3️⃣ CREATE - Crear un producto (POST)
-app.post('/products', async (req, res) => {
-  const nuevoProducto = new Product({
-    name: req.body.name,
-    price: req.body.price,
-    category: req.body.category
-  })
-  
-  await nuevoProducto.save()
-  res.json(nuevoProducto)
-})
-
-// 4️⃣ UPDATE - Actualizar un producto (PUT)
-app.put('/products/:id', async (req, res) => {
-  const productoActualizado = await Product.findByIdAndUpdate(
-    req.params.id,
-    {
-      name: req.body.name,
-      price: req.body.price,
-      category: req.body.category
-    },
-    { new: true }  // Retorna el producto actualizado
-  )
-  
-  res.json(productoActualizado)
-})
-
-// 5️⃣ DELETE - Eliminar un producto (DELETE)
-app.delete('/products/:id', async (req, res) => {
-  await Product.findByIdAndDelete(req.params.id)
-  res.json({ mensaje: 'Producto eliminado' })
-})
-
-// Iniciar servidor
-const PORT = 3000
-app.listen(PORT, () => {
-  console.log(`🚀 Servidor corriendo en http://localhost:${PORT}`)
-})
-```
-
----
-
-## PASO 4: Probar el Backend (25 min)
-
-### Opción 1: Con Thunder Client (VS Code)
-
-1. Instalar extensión "Thunder Client" en VS Code
-2. Crear peticiones:
-
-**GET** - Listar productos:
-```
-GET http://localhost:3000/products
-```
-
-**POST** - Crear producto:
-```
-POST http://localhost:3000/products
-Content-Type: application/json
-
-{
-  "name": "Laptop HP",
-  "price": 1200,
-  "category": "Electrónica"
-}
-```
-
-**PUT** - Actualizar producto:
-```
-PUT http://localhost:3000/products/[ID_DEL_PRODUCTO]
-Content-Type: application/json
-
-{
-  "name": "Laptop HP Actualizada",
-  "price": 1100,
-  "category": "Electrónica"
-}
-```
-
-**DELETE** - Eliminar producto:
-```
-DELETE http://localhost:3000/products/[ID_DEL_PRODUCTO]
-```
-
----
-
-### Opción 2: Con el navegador y fetch
-
-Crear un archivo HTML de prueba:
-
-```html
-<!DOCTYPE html>
-<html>
-<head>
-  <title>Probar API</title>
-</head>
-<body>
-  <h1>Prueba de API</h1>
-  <button onclick="obtenerProductos()">Obtener Productos</button>
-  <button onclick="crearProducto()">Crear Producto</button>
-  <div id="resultado"></div>
-
-  <script>
-    const API = 'http://localhost:3000/products'
-
-    async function obtenerProductos() {
-      const res = await fetch(API)
-      const data = await res.json()
-      document.getElementById('resultado').innerHTML = JSON.stringify(data, null, 2)
-    }
-
-    async function crearProducto() {
-      const res = await fetch(API, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: 'Producto de Prueba',
-          price: 99.99,
-          category: 'Test'
-        })
-      })
-      const data = await res.json()
-      alert('Producto creado: ' + data.name)
-      obtenerProductos()
-    }
-  </script>
-</body>
-</html>
-```
-
----
-
-## PASO 5: Conectar el Frontend (10 min)
-
-### En tu frontend de React, cambiar la URL:
-
-**Antes:**
-```javascript
-const API_URL = 'https://[TU-ID].mockapi.io/api/v1/products'
-```
-
-**Después:**
-```javascript
-const API_URL = 'http://localhost:3000/products'
-```
-
-**¡Listo! Ahora tu frontend habla con tu propio backend.**
-
----
-
-## ESTRUCTURA FINAL DEL PROYECTO
-
-```
-backend-productos/
-├── models/
-│   └── Product.js
-├── node_modules/
-├── index.js
-├── package.json
-└── package-lock.json
-```
-
----
-
-## CÓDIGO COMPLETO
-
-### `index.js` (Archivo principal)
-
-```javascript
-const express = require('express')
-const mongoose = require('mongoose')
-const cors = require('cors')
-
-const app = express()
-
-// Middlewares
-app.use(cors())
-app.use(express.json())
-
-// Modelo
-const Product = require('./models/Product')
-
-// Conectar a MongoDB
-const MONGO_URI = 'mongodb+srv://usuario:password@cluster.mongodb.net/productos'
-
-mongoose.connect(MONGO_URI)
-  .then(() => console.log('✅ Conectado a MongoDB'))
-  .catch(err => console.log('❌ Error:', err))
-
-// CRUD
-
-// READ - Obtener todos
-app.get('/products', async (req, res) => {
-  const productos = await Product.find()
-  res.json(productos)
-})
-
-// READ ONE - Obtener uno por ID
-app.get('/products/:id', async (req, res) => {
-  const producto = await Product.findById(req.params.id)
-  res.json(producto)
-})
-
-// CREATE - Crear
-app.post('/products', async (req, res) => {
-  const nuevoProducto = new Product(req.body)
-  await nuevoProducto.save()
-  res.json(nuevoProducto)
-})
-
-// UPDATE - Actualizar
-app.put('/products/:id', async (req, res) => {
-  const productoActualizado = await Product.findByIdAndUpdate(
-    req.params.id,
-    req.body,
-    { new: true }
-  )
-  res.json(productoActualizado)
-})
-
-// DELETE - Eliminar
-app.delete('/products/:id', async (req, res) => {
-  await Product.findByIdAndDelete(req.params.id)
-  res.json({ mensaje: 'Producto eliminado' })
-})
-
-// Iniciar servidor
-const PORT = 3000
-app.listen(PORT, () => {
-  console.log(`🚀 Servidor en http://localhost:${PORT}`)
-})
-```
-
-### `models/Product.js`
-
-```javascript
-const mongoose = require('mongoose')
-
-const productSchema = new mongoose.Schema({
-  name: String,
-  price: Number,
-  category: String
-})
-
-module.exports = mongoose.model('Product', productSchema)
-```
-
-### `package.json`
-
-```json
-{
-  "name": "backend-productos",
-  "version": "1.0.0",
-  "main": "index.js",
-  "scripts": {
-    "start": "node index.js"
-  },
-  "dependencies": {
-    "express": "^4.18.2",
-    "mongoose": "^8.0.0",
-    "cors": "^2.8.5"
-  }
-}
-```
-
----
-
-## COMANDOS IMPORTANTES
-
-```bash
-# Iniciar el servidor
-node index.js
-
-# O con el script de package.json
-npm start
-```
-
----
-
-## RESUMEN DE LAS RUTAS
-
-| Método | Ruta             | Descripción          |
-|--------|------------------|----------------------|
-| GET    | /products        | Listar todos         |
-| GET    | /products/:id    | Obtener uno          |
-| POST   | /products        | Crear nuevo          |
-| PUT    | /products/:id    | Actualizar           |
-| DELETE | /products/:id    | Eliminar             |
-
----
-
-## DIFERENCIAS CON MockAPI
-
-| Aspecto      | MockAPI           | Tu Backend          |
-|--------------|-------------------|---------------------|
-| URL          | mockapi.io/...    | localhost:3000      |
-| Datos        | En la nube        | En tu MongoDB       |
-| Control      | Limitado          | Total               |
-| Personalizar | Difícil           | Fácil               |
-
----
-
-## NOTAS IMPORTANTES
-
-### Obtener tu URI de MongoDB Atlas:
-
-1. Ir a https://mongodb.com/cloud/atlas
-2. Crear cuenta (gratis)
-3. Crear cluster (opción FREE)
-4. Click en "Connect"
-5. Elegir "Connect your application"
-6. Copiar la URI que se ve así:
-   ```
-   mongodb+srv://usuario:<password>@cluster.mongodb.net/
-   ```
-7. Reemplazar `<password>` con tu contraseña real
-8. Agregar el nombre de tu base de datos al final:
-   ```
-   mongodb+srv://usuario:mipass@cluster.mongodb.net/productos
-   ```
-
-### El frontend sigue igual
-
-No necesitas cambiar nada más en el frontend, solo la URL de la API. Todo el resto del código funciona exactamente igual.
-
----
-
-## EJERCICIO
-
-**Agregar un campo "stock" al modelo:**
-
-1. Agregar en `models/Product.js`:
-```javascript
-stock: {
-  type: Number,
-  default: 0
-}
-```
-
-2. El CRUD ya funcionará automáticamente con el nuevo campo
-
-3. Actualizar el frontend para mostrar y manejar stock
-
----
-
-## ¡ESO ES TODO!
-
-Con esto tienes un backend completo y funcional en Node.js + Express + MongoDB.
-
-**Solo 2 archivos:**
-- `index.js` (servidor y rutas)
-- `models/Product.js` (modelo de datos)
-
-Simple, directo y funcional. 🚀
+};
